@@ -693,7 +693,33 @@
       </div>
     </div>
 
+    <div class="seat-view-modal" id="seat-view-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="seat-view-title">
+  <div class="seat-view-dialog">
+    <header class="seat-view-header">
+      <div>
+        <p class="seat-view-overline">CINEMATHEQUE · YOUR VIEW</p>
+        <h2 class="seat-view-title" id="seat-view-title">РЯД — · МЕСТО —</h2>
+        <p class="seat-view-details" id="seat-view-details">ПЕРСОНАЛЬНЫЙ ОБЗОР ИЗ КРЕСЛА</p>
+      </div>
+      <button class="seat-view-close" id="seat-view-close" type="button" aria-label="Закрыть просмотр"><i class="fas fa-times"></i></button>
+    </header>
+    <div class="seat-view-canvas" id="seat-view-canvas">
+      <div class="seat-view-hint"><i class="fas fa-arrows-left-right"></i> Перетаскивай мышью, чтобы повернуть обзор</div>
+    </div>
+    <footer class="seat-view-toolbar">
+      <div class="seat-view-controls">
+        <button class="seat-view-btn" id="seat-view-left" type="button"><i class="fas fa-chevron-left"></i> Влево</button>
+        <span class="seat-view-angle" id="seat-view-angle">0°</span>
+        <button class="seat-view-btn" id="seat-view-right" type="button">Вправо <i class="fas fa-chevron-right"></i></button>
+        <button class="seat-view-btn" id="seat-view-reset" type="button"><i class="fas fa-crosshairs"></i> Сбросить</button>
+      </div>
+      <button class="seat-view-btn seat-view-btn-primary" id="seat-view-person" type="button" aria-pressed="false"><i class="fas fa-user-plus"></i> Посадить зрителя впереди</button>
+    </footer>
+  </div>
+</div>
     <script src="js/cinema.js"></script>
+    <script type="module" src="js/seat-view.js"></script>
+
 
     <!-- ДОПОЛНИТЕЛЬНЫЙ СКРИПТ: поддержка параметра ?film= -->
     <script>
