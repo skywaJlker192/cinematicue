@@ -556,7 +556,7 @@ function renderSeatMap() {
         (s) => s.row_num === r && s.seat_num === c
       );
       if (!seat) {
-        html += `<div class="seat seat-empty"></div>`;
+        html += `<div class="${cls}" data-id="${seat.id}" data-cat="${seat.category}" data-price="${price}" data-row="${r}" data-seat="${c}" title="${seat.category.toUpperCase()} · Ряд ${r} Место ${c} · ₽${price}"></div>`;
         continue;
       }
       const cls = `seat seat-${seat.category} seat-${seat.status}`;
@@ -573,8 +573,20 @@ function renderSeatMap() {
   map.innerHTML = html;
 
   map.querySelectorAll('.seat:not(.seat-taken)').forEach((el) => {
-    el.addEventListener('click', () => toggleSeat(el));
+  el.addEventListener('click', () => {
+    toggleSeat(el); // исходная логика бронирования сохраняется
+    if (typeof window.openSeatView === 'function') {
+      window.openSeatView({
+        row: Number(el.dataset.row),
+        seat: Number(el.dataset.seat),
+        category: el.dataset.cat,
+        price: Number(el.dataset.price),
+        rows,
+        cols
+      });
+    }
   });
+});
 }
 
 function toggleSeat(el) {
