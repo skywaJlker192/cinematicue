@@ -1,6 +1,44 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 (() => {
+  // The preview is self-contained: create its own modal and stylesheet so
+  // users do not have to hand-edit cinema.html or cinema.js.
+  if (!document.getElementById('seat-view-modal')) {
+    document.body.insertAdjacentHTML('beforeend', `
+      <div class="seat-view-modal" id="seat-view-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="seat-view-title">
+        <div class="seat-view-dialog">
+          <header class="seat-view-header">
+            <div>
+              <p class="seat-view-overline">CINEMATHEQUE · YOUR VIEW</p>
+              <h2 class="seat-view-title" id="seat-view-title">РЯД — · МЕСТО —</h2>
+              <p class="seat-view-details" id="seat-view-details">ПЕРСОНАЛЬНЫЙ ОБЗОР ИЗ КРЕСЛА</p>
+            </div>
+            <button class="seat-view-close" id="seat-view-close" type="button" aria-label="Закрыть просмотр"><i class="fas fa-times"></i></button>
+          </header>
+          <div class="seat-view-canvas" id="seat-view-canvas">
+            <div class="seat-view-hint"><i class="fas fa-arrows-left-right"></i> Перетаскивай мышью, чтобы повернуть обзор</div>
+          </div>
+          <footer class="seat-view-toolbar">
+            <div class="seat-view-controls">
+              <button class="seat-view-btn" id="seat-view-left" type="button"><i class="fas fa-chevron-left"></i> Влево</button>
+              <span class="seat-view-angle" id="seat-view-angle">0°</span>
+              <button class="seat-view-btn" id="seat-view-right" type="button">Вправо <i class="fas fa-chevron-right"></i></button>
+              <button class="seat-view-btn" id="seat-view-reset" type="button"><i class="fas fa-crosshairs"></i> Сбросить</button>
+            </div>
+            <button class="seat-view-btn seat-view-btn-primary" id="seat-view-person" type="button" aria-pressed="false"><i class="fas fa-user-plus"></i> Посадить зрителя впереди</button>
+          </footer>
+        </div>
+      </div>
+    `);
+  }
+
+  if (!document.querySelector('link[href*="seat-view.css"]')) {
+    const styleLink = document.createElement('link');
+    styleLink.rel = 'stylesheet';
+    styleLink.href = 'css/seat-view.css';
+    document.head.appendChild(styleLink);
+  }
+
   const modal = document.getElementById('seat-view-modal');
   const canvasHost = document.getElementById('seat-view-canvas');
   if (!modal || !canvasHost) return;
@@ -287,6 +325,33 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   canvasHost.addEventListener('pointerup', stopDragging);
   canvasHost.addEventListener('pointercancel', stopDragging);
   canvasHost.addEventListener('lostpointercapture', stopDragging);
+
+  // Delegate from the stable seat map. The original cinema.js click handler
+  // still runs first and keeps booking/selection behaviour unchanged.
+  const seatMap = document.getElementById('seat-map');
+  seatMap?.addEventListener('click', (event) => {
+    const seat = event.target.closest('.seat:not(.seat-empty)');
+    if (!seat || !seatMap.contains(seat)) return;
+
+    const rowElement = seat.closest('.seat-row');
+    if (!rowElement) return;
+    const row = Number(rowElement.querySelector('.row-label')?.textContent?.trim());
+    const rowCells = Array.from(rowElement.querySelectorAll('.seat'));
+    const seatNumber = rowCells.indexOf(seat) + 1;
+    const rows = seatMap.querySelectorAll('.seat-row').length;
+    const cols = Math.max(1, ...Array.from(seatMap.querySelectorAll('.seat-row'))
+      .map((item) => item.querySelectorAll('.seat').length));
+
+    if (!row || seatNumber < 1) return;
+    openSeatView({
+      row,
+      seat: seatNumber,
+      category: seat.dataset.cat || 'standard',
+      price: Number(seat.dataset.price) || 0,
+      rows,
+      cols
+    });
+  });
 
   modal.addEventListener('click', (event) => {
     if (event.target === modal) closeSeatView();
