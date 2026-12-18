@@ -575,17 +575,6 @@ function renderSeatMap() {
   map.querySelectorAll('.seat:not(.seat-taken)').forEach((el) => {
   el.addEventListener('click', () => {
     toggleSeat(el); // исходная логика бронирования сохраняется
-    if (!el.classList.contains('seat-taken') && typeof window.openSeatView === 'function') {
-      window.openSeatView({
-        row: Number(el.dataset.row),
-        seat: Number(el.dataset.seat),
-        category: el.dataset.cat,
-        price: Number(el.dataset.price),
-        rows,
-        cols,
-        status: el.classList.contains('seat-taken') ? 'taken' : 'available'
-      });
-    }
   });
 });
 }
